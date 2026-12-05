@@ -1,7 +1,8 @@
+#include "esp32-hal-gpio.h"
 #include <Arduino.h>
-
+#include <iostream>
 #include <WiFi.h>
-
+#include <string>
 const char* ssid = "Sbr";
 const char* password = "sa222222";
 
@@ -20,8 +21,7 @@ void setup() {
     }
 
     Serial.println(WiFi.localIP());
-    pinMode(15, OUTPUT);
-
+    
     server.begin();
 }
 
@@ -35,26 +35,12 @@ void loop() {
 
         while (client.available()) {
             char c = client.read();
-
+            int pin;
             if (c == '\n') {
                 message.trim();
-
-                Serial.println(message);
-
-                // Process command
-                if (message == "ON") {
-                    client.println("OUTPUT ON");
-                    digitalWrite(15, HIGH);
-
-                }
-                else if (message == "OFF") {
-                    client.println("OUTPUT OFF");
-                    digitalWrite(15, LOW);
-
-                }
-                else {
-                    client.println("UNKNOWN COMMAND");
-                }
+                pin = message.toInt();
+                pinMode(pin, OUTPUT);
+                digitalWrite(pin, HIGH);
 
                 message = "";
             }
