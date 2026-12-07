@@ -3,8 +3,9 @@
 #include <iostream>
 #include <WiFi.h>
 #include <string>
-const char* ssid = "Sbr";
-const char* password = "sa222222";
+#include <ArduinoJson.h>
+const char* ssid = "REDMI";
+const char* password = "qwerty4321";
 
 WiFiServer server(5000);
 WiFiClient client;
@@ -26,27 +27,39 @@ void setup() {
 }
 
 void loop() {
+    WiFiClient client = server.available();
 
-    if (!client || !client.connected()) {
-        client = server.available();
-    }
+    if (client) {
+        Serial.println("Client connected");
 
-    if (client && client.connected()) {
+        String data = "";
 
-        while (client.available()) {
-            char c = client.read();
-            int pin;
-            if (c == '\n') {
-                message.trim();
-                pin = message.toInt();
-                pinMode(pin, OUTPUT);
-                digitalWrite(pin, HIGH);
+        while (client.connected()) {
+            while (client.available()) {
+                char c = client.read();
 
-                message = "";
-            }
-            else {
-                message += c;
+                if (c == '\n') {
+                    JsonDocument doc;
+
+                    DeserializationError error =
+                        deserializeJson(doc, data);
+
+                    if (!error) {
+                        int speed = doc["speed"];
+                        bool enabled = doc["enabled"];
+
+                        Serial.println(speed);
+                        Serial.println(enabled);
+                    }
+
+                    data = "";
+                }
+                else {
+                    data += c;
+                }
             }
         }
+
+        client.stop();
     }
 }
