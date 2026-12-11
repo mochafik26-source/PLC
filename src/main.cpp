@@ -1,16 +1,15 @@
+
 #include "esp32-hal-gpio.h"
 #include <Arduino.h>
-#include <iostream>
 #include <WiFi.h>
-#include <string>
+#include <WebServer.h>
 #include <ArduinoJson.h>
-const char* ssid = "REDMI";
-const char* password = "qwerty4321";
+#include "Interpreter.h"
+const char* ssid = "Sbr";
+const char* password = "sa222222";
+int position = 0;
 
-WiFiServer server(5000);
-WiFiClient client;
-
-String message = "";
+WebServer server(80);
 
 void setup() {
     Serial.begin(115200);
@@ -19,47 +18,33 @@ void setup() {
 
     while (WiFi.status() != WL_CONNECTED) {
         delay(500);
+        Serial.print(".");
     }
 
+    Serial.println("\nConnected!");
     Serial.println(WiFi.localIP());
-    
+
+    server.on("/data", HTTP_POST, []() {
+
+        JsonDocument doc;
+        DeserializationError error = deserializeJson(doc, server.arg("plain"));
+        server.send(200, "text/plain", "OK");
+        int size = doc.size();
+        for(int i = 0; i < size; i++){
+            String key = String(i);
+            Serial.println(Interpreter(doc[key].as<JsonArray>()));
+
+        }
+
+
+
+
+
+    });
+
     server.begin();
 }
 
 void loop() {
-    WiFiClient client = server.available();
-
-    if (client) {
-        Serial.println("Client connected");
-
-        String data = "";
-
-        while (client.connected()) {
-            while (client.available()) {
-                char c = client.read();
-
-                if (c == '\n') {
-                    JsonDocument doc;
-
-                    DeserializationError error =
-                        deserializeJson(doc, data);
-
-                    if (!error) {
-                        int speed = doc["speed"];
-                        bool enabled = doc["enabled"];
-
-                        Serial.println(speed);
-                        Serial.println(enabled);
-                    }
-
-                    data = "";
-                }
-                else {
-                    data += c;
-                }
-            }
-        }
-
-        client.stop();
-    }
+    server.handleClient();
 }
