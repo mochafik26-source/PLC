@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "Interpreter.h"
 #include "esp32-hal-gpio.h"
+#include <ArduinoJson.h>
 
 bool Interpreter(JsonArray instruction) {
 

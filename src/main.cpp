@@ -1,10 +1,12 @@
 
+#include "HardwareSerial.h"
 #include "esp32-hal-gpio.h"
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ArduinoJson.h>
 #include "Interpreter.h"
+#include "Lexer.h"
 const char* ssid = "Sbr";
 const char* password = "sa222222";
 int position = 0;
@@ -29,13 +31,11 @@ void setup() {
         JsonDocument doc;
         DeserializationError error = deserializeJson(doc, server.arg("plain"));
         server.send(200, "text/plain", "OK");
-        int size = doc.size();
-        for(int i = 0; i < size; i++){
-            String key = String(i);
-            Serial.println(Interpreter(doc[key].as<JsonArray>()));
+        JsonObject data = doc.as<JsonObject>();
 
-        }
-
+        JsonArray instructions =  Lexer(data, 0);
+        serializeJson(instructions, Serial);
+        Serial.println();
 
 
 
